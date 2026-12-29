@@ -1,15 +1,10 @@
 ---
 name: tech-decisions
 description: >-
-  Принятые технические решения (ТР/ADR) проекта конфигурации.
-  Use when planning, implementing, or reviewing changes that must align with architecture decisions.
+  Use project architecture decisions (ТР, ADR) in planning, implementation and review.
 disable-model-invocation: true
 ---
 
-# Технические решения
+# Project decisions
 
-Источник истины для этого репозитория: [`docs/TECH_DECISIONS.md`](../../docs/TECH_DECISIONS.md).
-
-1. Прочитай актуальные ТР из `docs/TECH_DECISIONS.md`.
-2. В spec / plan / review ссылайся на id (`ТР-001`), не пересказывай заново.
-3. Новые решения добавляй в `docs/TECH_DECISIONS.md`, не в этот skill.
+Read `<ProjectRoot>/docs/TECH_DECISIONS.md` from the configuration workspace. If missing, report that and ask for the relevant decision only if it blocks the task. Never substitute plugin decisions. Cite IDs such as ТР-001 in specs, plans and reviews. Record new decisions in the project file only.

@@ -1,7 +1,8 @@
+import {rm} from 'node:fs/promises';
 import {discover} from './check-discovery.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {readFileSync, writeFileSync, existsSync, mkdtempSync, mkdirSync, readdirSync, rmSync} from 'node:fs';
+import {readFileSync, writeFileSync, existsSync, mkdtempSync, mkdirSync, readdirSync} from 'node:fs';
 import {join, resolve, dirname, basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {scaffold} from './codex-adapter.mjs';
@@ -68,5 +69,5 @@ try {
   console.log({count,policies,commands,before,after,out});
 } finally {
   if (dirname(temp)===resolve('artifacts') && basename(temp).startsWith('test-codex-'))
-    try { rmSync(temp,{recursive:true,force:true,maxRetries:8}); } catch(e) {console.warn(e.message)}
+    await rm(temp,{recursive:true,force:true,maxRetries:8,retryDelay:200});
 }

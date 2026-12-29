@@ -1,41 +1,22 @@
 ---
 name: 1c-metadata-manage
 description: >-
-  Create/edit/validate 1C metadata XML, forms, DCS/SKD, MXL, roles, subsystems,
-  CFE borrow/patch. Prefer tools/ scripts over hand-editing. Not dump/load IB
-  or EPF/CFE pack or CFE applicability/connect check (pack on .1c/ib-ext) —
-  use 1c-dump / 1c-external-epf / 1c-external-cfe.
+  Edit or validate metadata XML (метаданные, формы, СКД, MXL, роли, подсистемы, заимствование CFE).
 ---
 
-# 1c-metadata-manage — роутер XML
+# Metadata XML
 
-Правка XML метаданных скриптами (`tools/`). Dump/load/pack ИБ — **не** здесь.
+Read `1c-invariants`. For a live dump (src/Configuration.xml) have the user create empty objects in Конфигуратор, then export via `1c-dump` and fill with meta-edit, forms and modules. Preserve Configuration.xml. No meta-compile, role-compile, subsystem-compile, cf-init or cf-edit add-childObject except empty bootstrap or explicit meta-compile after warning.
 
-| Канон шаблона | Skill |
-|---------------|--------|
-| Dump/load конфы | `1c-dump` |
-| EPF scaffold/pack | `1c-external-epf` |
-| CFE scaffold/pack | `1c-external-cfe` |
-
-## Hard rule
-
-Мутации XML — через `tools/` (BOM, UUID). Исключения: однострочный фикс; skill недоступен → ручной edit + `std-metadata-xml` + `*-validate`; read-only — напрямую. После мутации — `*-validate` / `*-info`.
-
-Запрещено: `/UpdateDBCfg`, `config apply` на боевую, ad-hoc dump/load.
-
-**Новый объект на живой конфе** — не `meta-compile` / `role-compile` / `subsystem-compile` / `cf-init` / `cf-edit add-childObject`.
-Пустышку создаёт пользователь в Конфигураторе → dump (`1c-dump`) → агент только заполняет (`meta-edit`, form-*, модули). `Configuration.xml` не переписывать.
-Канон: skill `1c-invariants`. Исключение: пустой проект без дампа; явный «собери meta-compile».
-
-## Пути
-
-`SkillHome` = каталог этого SKILL.md. XML в workspace (`src/`, `cfe/<Name>/`, `ext/`).
+Use this skill's tools for XML changes (BOM, UUID). Read directly. Manual fixes only for one line or unavailable tooling with std-metadata-xml. Run the relevant *-validate or *-info afterwards. Never apply, update КБД or improvise dump/load. Use 1c-external-epf or 1c-external-cfe for scaffold/pack. CFE applicability requires pack on .1c/ib-ext.
 
 ```powershell
-powershell.exe -NoProfile -File "<SkillHome>/tools/<tool>/scripts/….ps1" ...
+powershell.exe -NoProfile -File "<SkillHome>/tools/<tool>/scripts/<script>.ps1" ...
 ```
 
-## Домены (грузи только нужный docs)
+SkillHome contains this file. XML stays in workspace src/, cfe/<Name>/ or ext/.
+
+## Read only the relevant domain guide
 
 | Задача | Docs | Tools |
 |--------|------|-------|

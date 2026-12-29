@@ -11,34 +11,9 @@ function put(file, content) {
   writeFileSync(file,content);
 }
 
-// Keep the safety sections inline. Preserve the order of the bootstrap steps.
-const split = {
-  'std-anti-patterns': /^(Critical|High|Medium|Architectural|Optimized)/,
-  'std-platform-solutions': /^\d+\./,
-  'std-dcs-design': /^5\./,
-  'std-registers-design': /^[5789]\./,
-  'std-logging': /^[345]\./,
-  '1c-ibcmd-pack': /^(Dump \/|Load \/|Pack \()/,
-  '1c-project-bootstrap': /^Шаг (2 |3 |3\.5 )/
-};
-function shorten(name, home, text) {
-  if (!split[name]) return text;
-  let index=0;
-  return text.replace(/^## (.+)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm,(section,title)=>{
-    if (!split[name].test(title)) return section;
-    const ref='references/section-'+(++index)+'.md';
-    put(join(home,ref),section.replace(/\]\((?!#|https?:|\/)/g,'](../'));
-    const topics=[...section.matchAll(/^### (.+)$/gm)].map(m=>m[1]).join(', ');
-    return '## '+title+'\n\nПри выполнении этого раздела сначала прочитай [инструкцию]('+ref+'). '+topics+'\n\n';
-  });
-}
-
 function adaptDoc(text) {
   return text.replace(/-File skills\/(?:1c-metadata-manage\/tools\/)?(\S+\.ps1)/g,
       '-File "<SkillHome>/tools/$1"')
-    .replace('подключение к базе, check cfe','подключение расширения к базе, check cfe')
-    .replace('Use when creating or editing managed forms','Use for оптимизация формы, creating or editing managed forms')
-    .replace('| Client-server / round trips |','| Оптимизация формы | Уточни медленную операцию. Проверь число серверных вызовов, передачу контекста и запросы в циклах по std-client-server и std-anti-patterns. Сравни до и после на одном сценарии, если доступен запуск. |\n| Client-server / round trips |')
     .replace('Ответ `code: DB_MISSING` (или MCP не подключён)', 'Если MCP недоступен, проверь Get-1cSyntaxStatus.ps1 и регистрацию сервера. Не перестраивай индекс только из-за ошибки подключения. Ответ `code: DB_MISSING`')
     .replace('собери служебную ИБ, ensure service IB, .1c/ib-ext.', 'собери служебную ИБ (перейди к 1c-runtime, без dump и apply).')
 
@@ -80,16 +55,12 @@ export function adapt(plugin,files) {
         assert(!existsSync(policy),'Merge policy manually: '+file);
         put(policy,'policy:\n  allow_implicit_invocation: false\n');
       }
-      if (name==='tech-decisions') s=s.replace(/\[`docs\/TECH_DECISIONS.md`\]\(.*\)/,
-        '`<ProjectRoot>/docs/TECH_DECISIONS.md`. Если файла нет, сообщи об этом. Не используй решения репозитория плагина');
-      if (name==='1c-forms') s=s.replace(/`(form-patterns|forms-add|form-module|async-methods)\.md`/g,'[$1](docs/$1.md)');
       if (/^1c-external-/.test(name)) s+='\n## Проверка результата\n\nПосле pack проверь код выхода, путь и ненулевой размер свежего файла. Укажи отдельно, проверялись ли применимость и поведение в 1С. Не считай предыдущий артефакт результатом текущей сборки.\n';
       if (name==='1c-invariants' || name==='1c-external-cfe' || name==='1c-external-epf')
         s=s.replace(/^# .+$/m,'$&\n\nВ Codex основной агент сам выполняет файловые правки, если делегирование не разрешено. Операции с ИБ и упаковку всегда выполняет основной агент.');
       if (name==='1c-project-bootstrap') s+='\nПосле boot-scaffold проверь наличие шаблонов .1c, AGENTS.md, src и .gitignore. При MISSING остановись до записи настроек ИБ.\n';
-      s=shorten(name,home,s);
     }
-    if (match && /^1c-external-/.test(match[1])) {
+    if (/^skills\/1c-external-(?:epf|cfe)\//.test(file)) {
       s=s.replace(/^powershell .*External(?:Cfe|Epf)\.ps1" .+$/gm,line=>
         line.includes('-ProjectRoot') || line.endsWith('`') ? line :
           line.replace(/(\s+#.*)?$/, ' -ProjectRoot "<workspace>"$1'));

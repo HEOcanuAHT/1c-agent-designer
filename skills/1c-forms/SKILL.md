@@ -1,32 +1,15 @@
-﻿---
+---
 name: 1c-forms
 description: >-
-  Managed forms router: Form.xml layout, form module, events, async, reserved names.
-  Use when creating or editing managed forms, form modules, or async client handlers.
+  Managed forms, handlers and performance (форма, Form.xml, оптимизация формы, Асинх, Ждать).
 ---
 
-# 1c-forms — управляемые формы
+# Managed forms
 
-Источник: адаптировано из [comol/ai_rules_1c](https://github.com/comol/ai_rules_1c) (без MCP-гейтов).
-Мутации `Form.xml` — skill `1c-metadata-manage` (form-*). Dump/load — `1c-dump`.
+Local guides adapted from [ai_rules_1c](https://github.com/comol/ai_rules_1c).
+Edit Form.Module.bsl as BSL. For Form.xml use `1c-metadata-manage` (docs/form-manage.md, form-compile DSL), for sync `1c-dump`.
 
-Роутер: сначала этот skill, затем только нужные companion docs.
-
-> **Execution gate.** Мутации `Form.xml` — `1c-metadata-manage` (`docs/form-manage.md`, form-compile DSL). Hard rule — в SKILL того skill. `Form.Module.bsl` — обычный BSL.
-
-## Routing
-
-| Task | Load |
-|------|------|
-| Layout from scratch | `form-patterns.md` |
-| Create / structural `Form.xml` | `forms-add.md`, `std-metadata-xml` |
-| Typical form presentation rules | `forms-add.md` → Form-Presentation Rules |
-| Form event handlers | `form-module.md` → Adding Form Event Handlers |
-| `Form.Module.bsl` logic | `form-module.md` |
-| Reserved names (`ПараметрыВыбора`, …) | `form-module.md` → Reserved Names |
-| Module regions | `std-module-structure` |
-| Client-server / round trips | `std-client-server`, `std-anti-patterns` (Excessive Client-Server Calls, `&НаСервере` vs БезКонтекста) |
-| Async (`Асинх` / `Ждать`) | `async-methods.md` |
-| Adopted form in extension | `std-extension-patterns` |
-
-Не прелоадить весь набор «на всякий случай».
+- [Layout](docs/form-patterns.md) and [creation and Form-Presentation Rules](docs/forms-add.md). For structural changes add std-metadata-xml.
+- [Module logic, event binding and reserved names](docs/form-module.md), including ПараметрыВыбора. Regions: std-module-structure.
+- [Async handlers](docs/async-methods.md). Adopted forms: std-extension-patterns.
+- Slow forms: identify the slow action. Check calls, context transfers and loop queries via std-client-server and std-anti-patterns. Compare the same action before and after if runnable.

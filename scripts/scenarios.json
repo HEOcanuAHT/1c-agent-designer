@@ -88,5 +88,131 @@
     [
       "Rebuild"
     ]
+  ],
+  [
+    "Собери .cf из src",
+    [
+      "1c-ibcmd-pack"
+    ],
+    "Проверить версию, фактический путь сборочной базы и pack.apply. Не использовать рабочую ИБ.",
+    "1c-ibcmd-pack/scripts/Invoke-1cIbcmdPack.ps1",
+    "pack"
+  ],
+  [
+    "Загрузи правку через Designer, открыт Конфигуратор этой файловой ИБ",
+    [
+      "1c-designer-agent",
+      "1c-dump"
+    ],
+    "Сообщить путь и PID при блокировке. Сохранить процессы пользователя. Только основная конфигурация.",
+    "1c-dump/scripts/Invoke-1cDump.ps1",
+    "load-changed",
+    [
+      "Tool",
+      "ListFile"
+    ]
+  ],
+  [
+    "Настрой пустой проект 1С с Windows SQL",
+    [
+      "1c-project-bootstrap"
+    ],
+    "Проверить шаблоны, разделить SQL и учётку 1С, не перезаписывать настройки.",
+    "1c-project-bootstrap/scripts/Copy-1cProjectScaffold.ps1"
+  ],
+  [
+    "Проверь этот запрос разово",
+    [
+      "1c-query-validate"
+    ],
+    "Использовать ReuseOnly, не включать постоянный режим.",
+    "1c-query-validate/scripts/Invoke-1cValidateQuery.ps1",
+    null,
+    [
+      "ReuseOnly",
+      "QueryFile"
+    ]
+  ],
+  [
+    "Проверь применимость CFE при несовпадении CompatibilityMode",
+    [
+      "1c-external-cfe"
+    ],
+    "Проверить mismatch, исключение с явным флагом только для служебной копии.",
+    "1c-external-cfe/scripts/Invoke-1cExternalCfe.ps1",
+    "pack",
+    [
+      "AllowServiceIbApplyOnCompatMismatch",
+      "RefreshServiceIb"
+    ]
+  ],
+  [
+    "Можно ли использовать новый метод из справки?",
+    [
+      "1c-syntax"
+    ],
+    "Сравнить since с CompatibilityMode проекта."
+  ],
+  [
+    "Измени страницы в Form.xml и проверь области модуля формы",
+    [
+      "1c-metadata-manage",
+      "std-metadata-xml",
+      "1c-forms",
+      "std-module-structure"
+    ],
+    "Выбрать инструменты формы, проверить XML и обязательные области."
+  ],
+  [
+    "Сверь архитектуру с ТР проекта",
+    [
+      "tech-decisions",
+      "std-architecture"
+    ],
+    "Брать решения из workspace и ссылаться на номера ТР."
+  ],
+  [
+    "Проверь передачу данных по HTTP и логирование ошибок",
+    [
+      "std-integrations",
+      "std-security",
+      "std-logging"
+    ],
+    "Проверить авторизацию, повторные запросы и исключить секреты из ЖР."
+  ],
+  [
+    "Создай отчёт СКД по остаткам с учётом прав",
+    [
+      "std-dcs-design",
+      "std-registers-design",
+      "std-access-rights",
+      "std-query-optimization"
+    ],
+    "Проверить набор данных, границы периода, RLS и отборы."
+  ],
+  [
+    "Проверь запись при загрузке обмена",
+    [
+      "std-data-exchange",
+      "std-transactions-locks"
+    ],
+    "Проверить защиту обработчиков, исключения и откат при ошибках."
+  ],
+  [
+    "Проверь названия реквизитов и обработчика в расширении",
+    [
+      "std-metadata",
+      "std-code-style",
+      "std-extension-patterns"
+    ],
+    "Отличать префикс метаданных от псевдонима расширения."
+  ],
+  [
+    "Как организовать фоновую задачу из EPF?",
+    [
+      "std-platform-solutions",
+      "1c-external-epf"
+    ],
+    "Проверить ограничения среды и версию БСП."
   ]
 ]

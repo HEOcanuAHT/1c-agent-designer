@@ -1,34 +1,22 @@
 ---
 name: 1c-query-validate
 description: >-
-  COM-проверка языка запросов 1С (QuerySchema / FindParameters) на служебной
-  .1c/ib-ext. Без ENTERPRISE / HTTP / расширения. Use when user asks
-  проверяй запросы, validate query, валидируй запросы, or query-validate.mode is on.
+  Opt-in COM query checks (проверяй запросы, проверь синтаксис запроса, query-validate.mode on).
 ---
 
-# Проверка языка запросов (COM)
+# COM query validation
 
-Не путать с оформлением запросов (`std-queries`) и оптимизацией (`std-query-optimization`): здесь только **синтаксис/схема** через платформу.
+Main agent only, Windows with ibcmd and V83.COMConnector. Use QuerySchema / FindParameters, without ENTERPRISE, HTTP or extensions. Default off. Follow `1c-query-validate` rule. «Проверяй запросы» persists `on` in `.1c/query-validate.mode`. A one-off request stays one-off.
 
-Служебная ИБ та же, что у EPF/CFE (`.1c/ib-ext`, `1c-runtime/scripts/Common-ServiceIb.ps1`). Apply на служебной — только этот skill, `-Action ensure` (`Get-ServiceIbCfg -AllowApply`). На боевую — никогда.
+In ongoing mode skip unchanged queries, comments and style-only changes. For one-off checks use the requested text. Batch UTF-8 files in .1c/qv-batch. Always validate with `-ReuseOnly`. Only exit 2 (NEED_ENSURE) calls for a separate ensure, then repeat validation. Ensure applies only to `.1c/ib-ext`. Never use it to prepare EPF or CFE, use `1c-runtime` instead. Never apply to the project ИБ or kill 1cv8.
 
-«Собери служебную ИБ» **без** apply (EPF/CFE) — `1c-runtime/scripts/Invoke-1cServiceIb.ps1 -Action ensure`, не этот скрипт. Штампы разные: `apply=False` vs `apply=True`.
+Exit 0 confirms success. On exit 1 fix errors, retry and stop if the same failure repeats without progress. For formatting use std-queries, for speed std-query-optimization.
 
-## Среда
+## Commands
 
-Только **Windows** + платформа 1С (`ibcmd`, `V83.COMConnector`). Linux/macOS — вне scope.
+`SkillHome` = каталог этого SKILL.md. `-ProjectRoot` = workspace.
 
-## Кто запускает
-
-Только **оркестратор**. `/implementer` тексты запросов пишет в файлы, скрипт не вызывает.
-
-Режим агента (opt-in) — rule `1c-query-validate`: по умолчанию выкл.; «проверяй запросы» → `.1c/query-validate.mode=on`.
-
-## Команды
-
-`SkillHome` = каталог этого SKILL.md. `-ProjectRoot` = workspace. Без `-ExecutionPolicy Bypass`.
-
-Два шага; **не** мешать ensure и validate в одной команде.
+Run ensure separately from validation. Use -File without -ExecutionPolicy Bypass.
 
 ```powershell
 # редко (ibcmd) — раз за сессию / после обновления src
@@ -40,18 +28,4 @@ powershell -NoProfile -File "<SkillHome>/scripts/Invoke-1cValidateQuery.ps1" -Re
 powershell -NoProfile -File "<SkillHome>/scripts/Invoke-1cValidateQuery.ps1" -Action health -ProjectRoot "<workspace>"
 ```
 
-| Exit | Смысл |
-|------|--------|
-| `0` | все ок (`VALID=true` / `SUMMARY fail=0`) |
-| `1` | ошибка языка запроса (`VALID=false`) |
-| `2` | `NEED_ENSURE=true` — сначала `-Action ensure`, потом снова `-ReuseOnly` |
-
-Не вызывать validate **без** `-ReuseOnly` в цикле агента (снова ibcmd → лишние Allow).
-
-## Когда режим `on` (или разовая просьба)
-
-1. Собрать новые/изменённые тексты в `.1c/qv-batch/*.txt` (UTF-8), не по одному вызову на каждый чих.
-2. Один `-ReuseOnly -BatchDir` (если `NEED_ENSURE` → ensure → повтор).
-3. При `VALID=false` — исправить и повторить пачку, пока `fail=0` (или спросить пользователя).
-4. Не валидировать неизменённые куски; не гонять на стиль/комментарии.
-5. Пользовательские `1cv8` не убивать (rule `1c-no-kill-user-1cv8`).
+Success markers: VALID=true or SUMMARY fail=0. VALID=false indicates a query error. NEED_ENSURE=true requires preparation.

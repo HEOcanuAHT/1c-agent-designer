@@ -1,36 +1,14 @@
 ---
 name: std-access-rights
 description: >-
-  Роли, права доступа, RLS, ПравоДоступа и привилегированный режим в 1С. Use when
-  adding roles, checking permissions in code, or reviewing RLS-sensitive changes.
+  Check 1C permissions, marker roles and RLS (права, роли, ПравоДоступа).
 disable-model-invocation: true
 ---
 
-# std-access-rights — права доступа
+# Access rights
 
-Источники ИТС (сессия):
-- [#std737 Проверка прав доступа](https://its.1c.ru/db/v8std/content/737/hdoc)
-- [#std689 Настройка ролей и прав](https://its.1c.ru/db/v8std/content/689/hdoc) (связанный)
-- [#std488 Стандартные роли](https://its.1c.ru/db/v8std/content/488/hdoc)
-- Раздел: [Настройка прав доступа](https://its.1c.ru/db/v8std/browse/13/-1/37)
+Follow #std737. Check metadata permissions with `ПравоДоступа`. Reserve `РольДоступна` or БСП `Пользователи.РолиДоступны` for marker roles. Avoid fake RLS `ГДЕ ЛОЖЬ` for privileged reads. Prefer actual rights over per-role visibility flags for UI, commands and home pages. Different RLS filters on one permission can introduce OR. See std-query-optimization #std658 §7.
 
-## #std737 — проверка в коде / UI
+For exceptions, examples or detailed review see:
 
-1. При большом числе ролей **не** настраивай видимость элементов формы по ролям (просмотр/редактирование реквизитов, пользовательская видимость, использование команд по ролям). Лучше:
-   - отдельные формы при сильных различиях;
-   - проверка прав в коде при небольших отличиях (учти влияние на скорость открытия формы).
-2. Не настраивай ролевую видимость командного интерфейса / начальной страницы «по флажкам ролей» — давай права на разделы, общие формы и объекты.
-3. Для прав на объекты метаданных в коде — **`ПравоДоступа`**, не `РольДоступна("ИмяРолиИзмененияСправочника")`.
-4. Если роль — только маркер доп. права (без прав на метаданные) — `РольДоступна` / `Пользователи.РолиДоступны` (БСП), с учётом полных прав / привилегированного режима.
-5. Не делай фиктивные права с RLS `ГДЕ ЛОЖЬ` ради проверки через `ПравоДоступа`, если данные реально читаются в привилегированном режиме — проверяй роль.
-
-## RLS и производительность
-
-См. также #std658 п.7 в `std-query-optimization`: разные RLS на одно право → скрытый `ИЛИ` в СУБД.
-
-## Чеклист
-
-- [ ] В коде — `ПравоДоступа` для прав на объекты
-- [ ] Маркерные роли — через `РольДоступна` / БСП
-- [ ] Нет роевой «видимости по флажкам» на формах при десятках ролей
-- [ ] Нет конфликтующих RLS у одного пользователя на одно право
+- [ИТС sources, UI cases, role exceptions and review checklist](permissions.md)

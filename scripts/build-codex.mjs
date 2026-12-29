@@ -27,7 +27,7 @@ const skills = files.filter(f => /^skills\/[^/]+\/SKILL\.md$/.test(f));
 if (!skills.length || !existsSync(join(plugin,'skills/1c-invariants/SKILL.md')) ||
     !read(join(plugin,'mcp.json')).mcpServers['bsl-syntax']) throw Error('Incomplete plugin');
 json(join(plugin,'.codex-plugin/plugin.json'), {
-  name, version:version.replace(/\.0*(\d+)/g,'.$1').replace(/\.(\d+)$/, '-$1.codex.3'),
+  name, version:version.replace(/\.0*(\d+)/g,'.$1').replace(/\.(\d+)$/, '-$1.codex.4'),
   author, homepage, keywords, description:'Разработка 1С на Windows. BSL, XML, ibcmd, EPF, CFE и справка bsl-syntax.',
   skills:'./skills', mcpServers:'./mcp.json',
   interface:{displayName:'1C Agent Designer',shortDescription:'Разработка конфигураций 1С и работа с BSL',category:'Developer Tools'}
@@ -41,8 +41,10 @@ execFileSync('tar.exe',['-a','-cf',out+'.zip','-C',out,'.agents','plugins']);
 console.error(skills.length + ' skills');
 if (process.argv.includes('--tokens')) {
   const i=process.argv.indexOf('--previous');
+  const b=process.argv.indexOf('--base');
+  const base=b<0 ? [] : ['--base',process.argv[b+1]];
   const previous=i<0 ? [] : ['--previous',process.argv[i+1]];
   execFileSync('uv',['run','--script','scripts/skill-tokens.py','--package',out,
-    '--output',out+'.tokens.json',...previous],{stdio:['ignore','ignore','inherit']});
+    '--output',out+'.tokens.json',...base,...previous],{stdio:['ignore','ignore','inherit']});
 }
 console.log(out);
