@@ -1,83 +1,50 @@
 ---
 name: 1c-dump
 description: >-
-  Фасад dump/load XML основной конфигурации: читает tools.preferredDump
-  (ibcmd|agent) и вызывает Invoke-1cIbcmdDump или Invoke-1cDesignerAgent.
-  Use when dump, dump-full, dump-update, load-changed, выгрузка XML, загрузка XML,
-  собери служебную ИБ, ensure service IB, .1c/ib-ext.
+  Main 1C configuration XML export/import (выгрузи, загрузи изменения в ИБ,
+  dump-full, dump-update, load-changed). Route «собери служебную ИБ» to 1c-runtime.
 ---
 
-# 1c-dump — фасад dump/load
+# XML dump and load
 
-Сначала skill **`1c-invariants`**, если ещё не в контексте.
-
-Один вход для агента. Детали CLI — в `1c-ibcmd-pack` / `1c-designer-agent`.
-
-## Выбор инструмента
-
-| `tools.preferredDump` | Скрипт |
-|----------------------|--------|
-| `ibcmd` (дефолт) | `1c-ibcmd-pack` → `Invoke-1cIbcmdDump.ps1` |
-| `agent` | `1c-designer-agent` → `Invoke-1cDesignerAgent.ps1` |
-
-Переопределение: `-Tool ibcmd|agent`. Канон полей: `.1c/README.md`.
-
-## Команды
-
-`SkillHome` = каталог этого SKILL.md. `-ProjectRoot` = workspace.
+Read `1c-invariants` first. Main configuration only. No apply, update-db-cfg or КБД.
+Use the wrapper below. Never construct raw Designer or ibcmd commands.
+For .cf packaging use `1c-ibcmd-pack/scripts/Invoke-1cIbcmdPack.ps1`.
 
 ```powershell
-powershell -NoProfile -File "<SkillHome>/scripts/Invoke-1cDump.ps1" `
-  -Action dump-full -ProjectRoot "<workspace>"
-# непустой src/ + ibcmd: согласие пользователя, затем -WipeOutDir
+powershell -NoProfile -File "<SkillHome>/scripts/Invoke-1cDump.ps1" -Action dump-update -ProjectRoot "<workspace>"
 ```
 
-| Action | ibcmd | agent |
-|--------|-------|-------|
-| `dump-full` | export | dump-full |
-| `dump-update` | export --sync | dump-update |
-| `dump-objects` | invalidate + sync | dump-objects |
-| `load-changed` / `load-files` | import files | load-changed |
-| `ping` | export info | ping |
+SkillHome contains this SKILL.md. ProjectRoot is the workspace. Check `.1c/README.md` and `1c-ibcmd-auth`. Keep SQL credentials separate from 1C Credential Manager entries.
 
-Общие: `-ListFile`, `-Objects`, `-BaseRef`/`-HeadRef` (agent load).  
-Только ibcmd: `-WipeOutDir`, `-OutDir`, `-NoStaging`.
+`tools.preferredDump` selects ibcmd (default, `1c-ibcmd-pack` / Invoke-1cIbcmdDump.ps1) or agent (`1c-designer-agent` / Invoke-1cDesignerAgent.ps1). Override with `-Tool ibcmd` or `-Tool agent`.
 
-Служебная `.1c/ib-ext` — **не** dump. После `dump-full` / по фразе «собери служебную ИБ»:
+| -Action | ibcmd | agent |
+|---|---|---|
+| dump-full | export | dump-full |
+| dump-update | export --sync | dump-update |
+| dump-objects | invalidate + sync | dump-objects |
+| load-files / load-changed | import files | load-changed |
+| ping | export info | ping |
+
+Use `-Objects` or `-ListFile` as appropriate. For agent loads see `-BaseRef` and `-HeadRef`.
+For ibcmd loads list anchors only (`Catalogs/X.xml`, `Catalogs/X/Forms/Y.xml`). The script maps modules and Form.xml to anchors. Never enumerate Ext/* for ibcmd. Designer-agent may require Ext/ entries.
+
+Only ibcmd supports `-OutDir`, `-NoStaging` and `-WipeOutDir`. For dump-full into nonempty src, require explicit confirmation in chat before wiping. A dump request alone is insufficient.
+
+## Service database
+
+For «собери служебную ИБ», including after dump-full, use this separate command without apply. No -Command, scratch scripts or -AllowApply. Rebuild only when needed via -Force or -RefreshServiceIb.
 
 ```powershell
-powershell -NoProfile -File "<SkillHome>/../1c-runtime/scripts/Invoke-1cServiceIb.ps1" `
-  -Action ensure -ProjectRoot "<workspace>"
+powershell -NoProfile -File "<SkillHome>/../1c-runtime/scripts/Invoke-1cServiceIb.ps1" -Action ensure -ProjectRoot "<workspace>"
 ```
 
-Дефолт без apply (как EPF: save `.cf` с боевой → load). `-Force` / `-RefreshServiceIb` — пересобрать. `-AllowApply` не ставить (это штамп query-validate). Только `-File`, не `-Command` / не scratch `.ps1`.
+## Shell wait
 
-## Ожидание Shell (агент)
+Use one foreground Shell call. Set `block_until_ms` to 30000–45000 for incremental dump/load and ping, 60000 for full dump, 180000 for initial service ensure and 15000 for status.
+Reserve background + AwaitShell for multi-minute work. Avoid 90-second polls for quick operations and notify_on_output while waiting. Monitor an existing process instead of relaunching it. Check exit code 0, OK action, ELAPSED_SEC and RESULT status ok.
 
-Ждёт не ibcmd, а обвязка Shell. Скрипт сам пишет `OK action=…`, `ELAPSED_SEC=…` и строку `RESULT={…}` — этого достаточно.
+## Failure handling
 
-| Action (ibcmd, типичная ИБ) | Ожидание | `block_until_ms` |
-|-----------------------------|----------|------------------|
-| `dump-update` / `dump-objects` / `load-files` / `ping` | 5–15 с | **30000** (до 45000) |
-| `dump-full` | 20–40 с (файл ~10–20 с) | **60000** |
-| служебная ИБ `ensure` (первый раз / `-Force`) | 60–120 с (крупная конфа ~100 с) | **180000** |
-| служебная ИБ `status` | <2 с | **15000** |
-
-**Как вызывать**
-
-1. Один `Shell` с `block_until_ms` из таблицы — дождаться завершения **в том же вызове**.
-2. **Не** уводить в фон (`block_until_ms: 0`) и **не** ставить `AwaitShell` на 90 с для инкремента/короткого dump: в UI «ждём полторы минуты», даже если процесс уже мёртв.
-3. Фон + `AwaitShell` — только если реально минуты (огромный full dump / зависание по логу).
-4. **Не** ставить `notify_on_output`, если агент сам ждёт и ответит по выходу скрипта.
-5. Успех: ненулевой exit при ошибке; в stdout — `OK action=<Action>` / `RESULT={"status":"ok",…}`.
-
-## Жёсткие правила
-
-1. Только **основная** конфигурация; без `update-db-cfg` / apply на боевую.
-2. `dump-full -WipeOutDir` — только после явного «да» в чате.
-3. Не собирать `ibcmd` / Designer CLI вручную — этот фасад или skills ниже.
-4. SQL ≠ CredMgr 1С — rule `1c-ibcmd-auth`.
-5. Не `AwaitShell` 90 с на 5–15-секундный `dump-update` — см. «Ожидание Shell».
-6. `load-changed` / `load-files` (**ibcmd**): ListFile только якоря (`Catalogs/X.xml`, `Catalogs/X/Forms/Y.xml`). Не перечислять `Ext/*`. Скрипт ibcmd сам сводит модуль/`Form.xml` к якорю; агент не выдумывает полный список файлов формы. У designer-agent контракт другой: `Ext/` в listFile часто нужен.
-
-Pack `.cf` — не здесь: `1c-ibcmd-pack` / `Invoke-1cIbcmdPack.ps1`.
+On failure report the action and diagnostic without credentials. Never retry a destructive action blindly.

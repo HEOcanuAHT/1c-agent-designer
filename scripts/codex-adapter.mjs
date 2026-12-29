@@ -49,7 +49,7 @@ function adaptDoc(text) {
     .replaceAll(' (Cursor раскрывает `$`)','')
     .replace(/^…\\(1c-syntax\\scripts\\)?([\w-]+\.ps1)/gm,(_,sibling,file)=>
       'powershell -NoProfile -File "<SkillHome>/'+(sibling?'../1c-syntax/':'')+'scripts/'+file+'"')
-    .replace(/^## Ожидание Shell[\s\S]*?(?=^## Жёсткие правила)/m,
+    .replace(/^## Shell wait[\s\S]*?(?=^## Failure handling)/m,
       '## Ожидание процесса\n\nДождись завершения текущего процесса. При таймауте продолжай наблюдать за ним без повторного запуска. Проверь код выхода 0 и OK или RESULT со статусом ok. При ошибке сообщи действие и причину без секретов.\n\n')
     .replace(/^5\. Не .*AwaitShell.*$/gm,'5. Не запускай вторую операцию, пока первая выполняется.')
     .replace(/^\*\*Ожидание Shell:.*$/gm,'Дождись завершения текущего процесса по инструкции 1c-dump.')

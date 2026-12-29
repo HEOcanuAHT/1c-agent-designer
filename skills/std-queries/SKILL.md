@@ -1,47 +1,23 @@
 ---
 name: std-queries
 description: >-
-  Оформление и корректное использование языка запросов 1С (не глубокая оптизация).
-  Use when writing or reviewing query texts, Запрос objects, or query packages.
+  Write or review 1C query text, aliases and packages (Запрос, пакет запросов, СКД).
 disable-model-invocation: true
 ---
 
-# std-queries — работа с запросами
+# 1C query style
 
-Источник ИТС (сессия): [#std437 Оформление текстов запросов](https://its.1c.ru/db/v8std/content/437/hdoc)  
-Раздел: [Работа с запросами](https://its.1c.ru/db/v8std/browse/13/-1/26/27).
+Follow [ИТС #std437](https://its.1c.ru/db/v8std/content/437/hdoc).
+For complex examples use [query writing](docs/query-writing.md). For speed, indexes or temporary tables add `std-query-optimization`.
+Only the main agent may run opt-in COM validation via `1c-query-validate`.
 
-Если вопрос про скорость/индексы/ВТ — дополнительно грузи `std-query-optimization`.  
-Шаблоны/сборка сложных запросов — [docs/query-writing.md](docs/query-writing.md) (адапт. ai_rules_1c).  
-Runtime COM-проверка синтаксиса — skill `1c-query-validate` (opt-in, только оркестратор).
+## Writing and review
 
-## #std437 — оформление (must)
+- Use uppercase keywords. Put clauses such as `ВЫБРАТЬ` and `ИЗ` on separate lines.
+- Give fields explicit stable aliases with `КАК` to protect consumers from renames. The implicit alias of `Касса.Валюта.Наименование` is `ВалютаНаименование`, not `Наименование`.
+- Comment the purpose of the `Запрос` object, assembly stages, joins, subqueries and unions. Конструктор запросов silently removes comments.
+- Keep each generated fragment independently editable in Конструктор запросов. Replace field/table placeholders with `СтрЗаменить` instead of splicing identifiers.
+- Include `ПОМЕСТИТЬ` in the template and remove it when optional. Never toggle it by uncommenting `// ПОМЕСТИТЬ`.
+- Start a batch with a complete query without a trailing `;`. Insert `;` between fragments or use `СтрСоединить`.
 
-1. Ключевые слова языка запросов — **ЗАГЛАВНЫМИ**.
-2. Явно назначай псевдонимы полям (`… КАК Имя`): код, читающий выборку, не ломается при переименовании реквизита.
-3. Для разыменований (`Касса.Валюта.Наименование`) автопсевдоним будет `ВалютаНаименование`, не `Наименование` — учитывай.
-4. Перед псевдонимом поля источника обязательно `КАК`.
-5. Не пиши запрос в одну строку — структурируй (`ВЫБРАТЬ` / `ИЗ` / …).
-6. В сложных запросах (вложенные, объединения, соединения) — комментарии; помни: **конструктор запросов удаляет комментарии** без предупреждения.
-7. У объекта `Запрос` — комментарий о цели (какие данные / зачем).
-8. При программной сборке текста:
-   - комментируй этапы сборки;
-   - каждая часть должна открываться в **конструкторе запросов**.
-
-### Программная модификация текста
-
-- Подстановку имени поля/таблицы делай через плейсхолдер + `СтрЗаменить`, а не склейку посередине строки поля.
-- Для опционального `ПОМЕСТИТЬ`: держи `ПОМЕСТИТЬ` в тексте и удаляй при ненужности; не «раскомментируй» через замену `// ПОМЕСТИТЬ`.
-- Пакет запросов: сначала целый кусок без завершающего `;`, затем добавляй разделитель `;` + следующий кусок (или `СтрСоединить` массива).
-
-## Прочие темы раздела ИТС (при касании)
-
-Пустой результат, `ПОЛНОЕ ВНЕШНЕЕ СОЕДИНЕНИЕ`, `ОБЪЕДИНИТЬ` vs `ОБЪЕДИНИТЬ ВСЕ`, упорядочивание, `ПОДОБНО`, псевдонимы источников, подсчёт количества — см. статьи того же раздела на ИТС.
-
-## Чеклист
-
-- [ ] Заглавные ключевые слова + структура (#std437)
-- [ ] Явные `КАК` / псевдонимы
-- [ ] Комментарий к запросу / сборке
-- [ ] Конструкторопригодные фрагменты при склейке
-- [ ] При рисках по скорости → `std-query-optimization`
+See [ИТС Работа с запросами](https://its.1c.ru/db/v8std/browse/13/-1/26/27) for empty results, `ПОЛНОЕ ВНЕШНЕЕ СОЕДИНЕНИЕ`, `ОБЪЕДИНИТЬ` vs `ОБЪЕДИНИТЬ ВСЕ`, ordering, `ПОДОБНО`, source aliases and counting.
