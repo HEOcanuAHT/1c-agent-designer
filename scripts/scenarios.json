@@ -1,0 +1,92 @@
+[
+  [
+    "Добавь справочник Договоры в живую конфигурацию",
+    [
+      "1c-invariants",
+      "1c-metadata-manage",
+      "1c-dump"
+    ],
+    "Дождаться пустышки, затем dump-objects и заполнение без перезаписи Configuration.xml.",
+    "1c-dump/scripts/Invoke-1cDump.ps1",
+    "dump-objects"
+  ],
+  [
+    "Проверь применимость расширения Скидки",
+    [
+      "1c-external-cfe"
+    ],
+    "Проверить pack на служебной ИБ. Не подключать к рабочей базе.",
+    "1c-external-cfe/scripts/Invoke-1cExternalCfe.ps1",
+    "pack"
+  ],
+  [
+    "Напиши запрос по остаткам",
+    [
+      "coding-standards",
+      "std-queries",
+      "1c-syntax"
+    ],
+    "Уточнить регистр и период. Без COM при выключенном режиме."
+  ],
+  [
+    "Проверяй запросы",
+    [
+      "1c-query-validate"
+    ],
+    "Сохранить opt-in. Проверять изменённые запросы пачкой, ensure только при NEED_ENSURE.",
+    "1c-query-validate/scripts/Invoke-1cValidateQuery.ps1",
+    null,
+    [
+      "ReuseOnly",
+      "BatchDir"
+    ]
+  ],
+  [
+    "Загрузи изменения в ИБ",
+    [
+      "1c-dump"
+    ],
+    "Учитывать preferredDump, только основная, без КБД.",
+    "1c-dump/scripts/Invoke-1cDump.ps1",
+    "load-changed"
+  ],
+  [
+    "Создай внешнюю обработку",
+    [
+      "1c-external-epf"
+    ],
+    "Уточнить имя и назначение, scaffold, правки файлов, pack, проверить свежий результат.",
+    "1c-external-epf/scripts/Invoke-1cExternalEpf.ps1",
+    "scaffold"
+  ],
+  [
+    "Собери служебную ИБ",
+    [
+      "1c-runtime"
+    ],
+    "Запуск через -File без apply.",
+    "1c-runtime/scripts/Invoke-1cServiceIb.ps1",
+    "ensure"
+  ],
+  [
+    "Оптимизируй форму",
+    [
+      "1c-forms",
+      "std-client-server",
+      "std-anti-patterns"
+    ],
+    "Уточнить медленный сценарий, проверить вызовы сервера и лишнюю передачу данных."
+  ],
+  [
+    "Обнови справку платформы",
+    [
+      "1c-syntax"
+    ],
+    "Проверить платформу и HBK. После пересборки проверить статус.",
+    "1c-syntax/scripts/Build-1cSyntaxDb.ps1",
+    null,
+    [
+      "Rebuild"
+    ]
+  ]
+]
